@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<title>2026国家网络安全宣传周 - 网络安全知识挑战</title>
+<style>
+:root { color-scheme: light; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'PingFang SC','Microsoft YaHei','Helvetica Neue',sans-serif;
+  background: linear-gradient(135deg, #0a1628 0%, #1a2a4a 40%, #0d1f3c 100%);
+  min-height:100vh; overflow-x:hidden; user-select:none; -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+
+#particles {
+  position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0;
+}
+
+.main-container {
+  position:relative; z-index:1; max-width:480px; margin:0 auto; padding:20px 16px 40px;
+  min-height:100vh; display:flex; flex-direction:column; align-items:center;
+}
+
+.header { text-align:center; margin-bottom:16px; width:100%; }
+.header .logo { font-size:12px; color:rgba(255,255,255,.5); letter-spacing:3px; margin-bottom:6px; }
+.header .title {
+  font-size:22px; font-weight:700; color:#fff; letter-spacing:2px;
+  background: linear-gradient(90deg, #00d4ff, #7b61ff, #00d4ff);
+  background-size:200% auto; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  animation: shimmer 3s linear infinite;
+}
+@keyframes shimmer { 0%{background-position:0% center} 100%{background-position:200% center} }
+.header .subtitle { font-size:12px; color:rgba(255,255,255,.4); margin-top:4px; }
+
+.card {
+  width:100%; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+  border-radius:20px; padding:24px 20px; backdrop-filter:blur(20px);
+  margin-bottom:16px; position:relative; overflow:hidden;
+}
+.card::after {
+  content:''; position:absolute; top:-1px; left:20px; right:20px; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
+}
+
+.info-row {
+  display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:8px;
+}
+.info-text { font-size:14px; color:rgba(255,255,255,.85); font-weight:500; }
+.info-label { font-size:11px; color:rgba(255,255,255,.4); }
+
+.timer-wrap { display:flex; align-items:center; gap:8px; }
+.timer-bar-bg {
+  width:80px; height:6px; background:rgba(255,255,255,.1); border-radius:3px; overflow:hidden;
+}
+.timer-bar-fill {
+  height:100%; border-radius:3px; background:linear-gradient(90deg,#00d4ff,#7b61ff);
+  transition:width .1s linear,background .3s ease;
+}
+.timer-bar-fill.warning { background:linear-gradient(90deg,#ff9500,#ff5e00); }
+.timer-bar-fill.danger { background:linear-gradient(90deg,#ff3b30,#ff1744); animation:pulse .5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+.timer-num { font-size:16px; font-weight:700; color:#00d4ff; min-width:32px; text-align:right; }
+.timer-num.warning { color:#ff9500; }
+.timer-num.danger { color:#ff3b30; }
+
+.question-area { width:100%; }
+.q-tag {
+  display:inline-block; padding:4px 12px; border-radius:12px; font-size:11px;
+  background:rgba(0,212,255,.15); color:#00d4ff; margin-bottom:6px;
+}
+.q-source-tag {
+  display:inline-block; padding:3px 10px; border-radius:10px; font-size:10px;
+  margin-bottom:10px; margin-right:6px;
+}
+.q-source-tag.junei { background:rgba(0,200,83,.15); color:#69f0ae; }
+.q-source-tag.wangxin { background:rgba(255,193,7,.15); color:#ffd740; }
+.q-source-tag.guojia { background:rgba(123,97,255,.15); color:#b39ddb; }
+.q-source {
+  font-size:11px; color:rgba(255,255,255,.35); margin-bottom:6px;
+}
+.q-text {
+  font-size:16px; font-weight:600; color:#fff; line-height:1.6; margin-bottom:18px;
+}
+
+.options { display:flex; flex-direction:column; gap:10px; width:100%; }
+.opt-btn {
+  width:100%; padding:14px 16px; border-radius:14px; font-size:14px; text-align:left;
+  background:rgba(255,255,255,.05); border:1.5px solid rgba(255,255,255,.1); color:rgba(255,255,255,.8);
+  cursor:pointer; transition:all .25s ease; position:relative; overflow:hidden;
+  font-family:inherit; letter-spacing:.5px;
+}
+.opt-btn:active { transform:scale(.98); }
+.opt-btn:hover { border-color:rgba(255,255,255,.3); background:rgba(255,255,255,.08); }
+.opt-btn.correct {
+  background:rgba(0,200,83,.2)!important; border-color:#00c853!important; color:#69f0ae!important;
+}
+.opt-btn.wrong {
+  background:rgba(255,23,68,.2)!important; border-color:#ff1744!important; color:#ff5252!important;
+  animation:shake .4s ease;
+}
+.opt-btn.disabled { pointer-events:none; opacity:.7; }
+.opt-btn .opt-letter {
+  display:inline-block; width:26px; height:26px; border-radius:50%; text-align:center;
+  line-height:26px; margin-right:10px; font-size:13px; font-weight:700;
+  background:rgba(255,255,255,.1); color:rgba(255,255,255,.6);
+}
+.opt-btn:hover .opt-letter { background:rgba(255,255,255,.2); }
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)}
+}
+
+.knowledge-card {
+  width:100%; padding:16px; border-radius:14px; margin-top:14px;
+  background:rgba(0,212,255,.08); border:1px solid rgba(0,212,255,.15);
+  display:none;
+}
+.knowledge-card.show { display:block; animation:fadeInUp .4s ease; }
+.knowledge-card .kc-title {
+  font-size:13px; color:#00d4ff; font-weight:600; margin-bottom:8px;
+}
+.knowledge-card .kc-text {
+  font-size:13px; color:rgba(255,255,255,.7); line-height:1.7;
+}
+.knowledge-card .kc-source {
+  font-size:11px; color:rgba(255,255,255,.4); margin-top:8px; padding-top:8px;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+@keyframes fadeInUp {
+  from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}
+}
+
+.btn {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:14px 32px; border-radius:30px; font-size:16px; font-weight:600; cursor:pointer;
+  border:none; transition:all .25s ease; font-family:inherit; letter-spacing:1px;
+}
+.btn:active { transform:scale(.96); }
+.btn-primary {
+  background:linear-gradient(135deg, #00d4ff, #7b61ff); color:#fff;
+  box-shadow:0 4px 20px rgba(0,212,255,.3);
+}
+.btn-secondary {
+  background:rgba(255,255,255,.08); color:rgba(255,255,255,.7);
+  border:1px solid rgba(255,255,255,.15);
+}
+.btn-next { width:100%; margin-top:16px; display:none; }
+.btn-next.show { display:flex; }
+
+.nav-btns {
+  display:flex; gap:10px; width:100%; margin-top:16px;
+}
+.nav-btns .btn { flex:1; }
+
+.entry-card {
+  width:100%; padding:28px 20px; border-radius:20px; text-align:center;
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+  cursor:pointer; transition:all .3s ease; margin-bottom:14px;
+}
+.entry-card:hover { border-color:rgba(0,212,255,.3); background:rgba(0,212,255,.05); transform:translateY(-2px); }
+.entry-card .ec-icon { font-size:48px; margin-bottom:10px; }
+.entry-card .ec-title { font-size:18px; font-weight:700; color:#fff; margin-bottom:6px; }
+.entry-card .ec-desc { font-size:13px; color:rgba(255,255,255,.5); line-height:1.6; }
+.entry-card .ec-status {
+  display:inline-block; margin-top:10px; padding:4px 14px; border-radius:20px; font-size:12px;
+}
+.ec-status.pending { background:rgba(255,193,7,.15); color:#ffd740; }
+.ec-status.done { background:rgba(0,200,83,.15); color:#69f0ae; }
+.ec-status.review { background:rgba(0,212,255,.15); color:#00d4ff; }
+
+.rule-item {
+  display:flex; align-items:flex-start; gap:10px; padding:10px 0;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.rule-item:last-child { border-bottom:none; }
+.rule-item .ri-num {
+  width:22px; height:22px; border-radius:50%; flex-shrink:0;
+  background:linear-gradient(135deg,#00d4ff,#7b61ff); color:#fff;
+  font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center;
+}
+.rule-item .ri-text { font-size:13px; color:rgba(255,255,255,.6); line-height:1.6; }
+
+.result-wrap { text-align:center; width:100%; }
+.result-icon { font-size:64px; margin-bottom:16px; animation:bounceIn .6s ease; }
+@keyframes bounceIn { 0%{transform:scale(0)} 50%{transform:scale(1.15)} 100%{transform:scale(1)} }
+.result-title { font-size:24px; font-weight:700; color:#fff; margin-bottom:8px; }
+.result-score { font-size:56px; font-weight:800; margin:12px 0;
+  background:linear-gradient(135deg,#00d4ff,#7b61ff);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.result-detail { font-size:14px; color:rgba(255,255,255,.5); margin-bottom:20px; line-height:1.8; }
+.result-stars { font-size:36px; margin-bottom:16px; letter-spacing:6px; }
+
+.gift-card {
+  width:100%; background:linear-gradient(135deg,rgba(0,212,255,.12),rgba(123,97,255,.12));
+  border:2px solid rgba(0,212,255,.3); border-radius:20px; padding:28px 20px;
+  text-align:center; margin:16px 0; animation:glow 2s ease-in-out infinite alternate;
+}
+@keyframes glow { from{box-shadow:0 0 10px rgba(0,212,255,.1)} to{box-shadow:0 0 30px rgba(0,212,255,.3)} }
+.gift-card .gift-icon { font-size:56px; margin-bottom:12px; }
+.gift-card .gift-title { font-size:20px; font-weight:700; color:#fff; margin-bottom:8px; }
+.gift-card .gift-desc { font-size:13px; color:rgba(255,255,255,.6); line-height:1.8; }
+.gift-card .gift-code {
+  display:inline-block; margin-top:14px; padding:10px 24px; border-radius:12px;
+  background:rgba(0,0,0,.3); border:1px dashed rgba(0,212,255,.4);
+  font-size:18px; font-weight:700; color:#00d4ff; letter-spacing:2px;
+}
+
+.score-detail { width:100%; margin:12px 0; }
+.score-detail-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 0; border-bottom:1px solid rgba(255,255,255,.06);
+}
+.score-detail-row:last-child { border-bottom:none; }
+.score-detail-row .sd-label { font-size:14px; color:rgba(255,255,255,.6); }
+.score-detail-row .sd-value { font-size:16px; font-weight:700; }
+.score-detail-row .sd-value.pass { color:#69f0ae; }
+.score-detail-row .sd-value.fail { color:#ff5252; }
+.score-detail-row.total { border-top:2px solid rgba(255,255,255,.1); margin-top:4px; padding-top:14px; }
+.score-detail-row.total .sd-label { color:#fff; font-size:15px; }
+.score-detail-row.total .sd-value { font-size:22px; color:#00d4ff; }
+
+.progress-bar {
+  width:100%; height:8px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; margin:12px 0;
+}
+.progress-fill {
+  height:100%; border-radius:4px; background:linear-gradient(90deg,#00d4ff,#7b61ff);
+  transition:width .5s ease;
+}
+
+.toast {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:200;
+  padding:16px 28px; border-radius:16px; font-size:15px; font-weight:500; color:#fff;
+  pointer-events:none; opacity:0; transition:opacity .3s ease; text-align:center;
+  max-width:80%;
+}
+.toast.show { opacity:1; }
+.toast.success { background:rgba(0,200,83,.95); }
+.toast.error { background:rgba(255,23,68,.95); }
+.toast.info { background:rgba(0,212,255,.95); }
+
+.overlay {
+  position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.6);
+  z-index:150; display:none; align-items:center; justify-content:center;
+}
+.overlay.show { display:flex; }
+
+.modal {
+  width:90%; max-width:400px; background:rgba(20,30,60,.95); border:1px solid rgba(255,255,255,.15);
+  border-radius:20px; padding:24px; text-align:center;
+}
+.modal .modal-title { font-size:18px; font-weight:700; color:#fff; margin-bottom:12px; }
+.modal .modal-text { font-size:14px; color:rgba(255,255,255,.6); line-height:1.8; margin-bottom:20px; }
+
+.disabled-card { opacity:.5; pointer-events:none; }
+
+.review-card {
+  width:100%; padding:20px; border-radius:16px; margin-bottom:12px;
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+}
+.review-card .rv-header {
+  display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;
+}
+.review-card .rv-num { font-size:13px; color:rgba(255,255,255,.4); }
+.review-card .rv-result { font-size:13px; font-weight:600; }
+.review-card .rv-result.correct { color:#69f0ae; }
+.review-card .rv-result.wrong { color:#ff5252; }
+.review-card .rv-question { font-size:15px; color:#fff; font-weight:500; line-height:1.5; margin-bottom:10px; }
+.review-card .rv-answer { font-size:13px; color:rgba(255,255,255,.5); margin-bottom:8px; }
+.review-card .rv-answer span { color:#00d4ff; font-weight:600; }
+.review-card .rv-source { font-size:11px; color:rgba(255,255,255,.35); margin-bottom:8px; }
+.review-card .rv-tip {
+  font-size:12px; color:rgba(255,255,255,.55); line-height:1.6;
+  padding:10px; border-radius:10px; background:rgba(0,212,255,.06);
+}
+
+.review-section-title {
+  font-size:16px; font-weight:700; color:#fff; margin:20px 0 12px;
+  padding-left:12px; border-left:3px solid #00d4ff;
+}
+
+@media (max-width:380px) {
+  .header .title { font-size:18px; }
+  .q-text { font-size:15px; }
+  .opt-btn { font-size:13px; padding:12px 14px; }
+}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="main-container" id="app"></div>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-text" id="modalText"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="closeModal()">知道了</button>
+  </div>
+</div>
+
+<script>
+// ==================== 粒子背景 ====================
+(function() {
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize(); window.addEventListener('resize', resize);
+  for (let i=0;i<50;i++) {
+    particles.push({
+      x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.5+.5,
+      vx:(Math.random()-.5)*.3, vy:(Math.random()-.5)*.3, o:Math.random()*.5+.2
+    });
+  }
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p => {
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=W; if(p.x>W)p.x=0; if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,212,255,${p.o})`; ctx.fill();
+      particles.forEach(p2 => {
+        const d=Math.hypot(p.x-p2.x,p.y-p2.y);
+        if(d<100){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p2.x,p2.y);
+          ctx.strokeStyle=`rgba(0,212,255,${.03*(1-d/100)})`;ctx.stroke();}
+      });
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ==================== 题库（共20题） ====================
+const questionBank = [
+  // ---- 网络安全法（2题） ----
+  {
+    q:"某单位网站被黑客攻击篡改，首页出现违法有害信息并持续8小时。根据《网络安全法》及相关规定，该单位应当首先采取什么措施？",
+    opts:["立即删除违法信息并关闭网站", "等待技术部门修复后再处理", "立即停止传输该信息，采取消除等处置措施，防止信息扩散，保存有关记录，并向有关主管部门报告", "仅向单位内部报告，暂不对外公开"],
+    ans:2,
+    source:"法律法规",
+    file:"《中华人民共和国网络安全法》第四十七条",
+    tip:"《网络安全法》第四十七条规定：网络运营者发现法律、行政法规禁止发布或者传输的信息的，应当立即停止传输该信息，采取消除等处置措施，防止信息扩散，保存有关记录，并向有关主管部门报告。"
+  },
+  {
+    q:"某单位新建一套业务信息系统，为赶进度未开展网络安全等级保护定级、备案和测评就直接上线运行。根据《网络安全法》，这种做法是否正确？",
+    opts:["不正确，网络运营者应当按照网络安全等级保护制度的要求履行安全保护义务", "正确，系统上线运行后再补办手续即可", "正确，只要系统装了防火墙就不需要等保", "不正确，但只需口头向上级报告即可"],
+    ans:0,
+    source:"法律法规",
+    file:"《中华人民共和国网络安全法》第二十一条",
+    tip:"《网络安全法》第二十一条规定：国家实行网络安全等级保护制度。网络运营者应当按照网络安全等级保护制度的要求，履行安全保护义务，保障网络免受干扰、破坏或者未经授权的访问，防止网络数据泄露或者被窃取、篡改。系统未落实等保要求不得直接上线。"
+  },
+  // ---- 场景实务（14题） ----
+  {
+    q:"工作中，领导要求你将一份标注'秘密'的文件拍照后通过微信发给外单位协作人员，你应该怎么做？",
+    opts:["立即拍照发送，领导要求必须执行", "把'秘密'标注裁掉后再发送", "先发送，事后补办审批手续", "拒绝通过微信传递，改用符合保密要求的涉密渠道传递"],
+    ans:3,
+    source:"场景实务",
+    file:"《中华人民共和国保守国家秘密法》第四十八条",
+    tip:"《保守国家秘密法》第四十八条规定，严禁在互联网及其他公共信息网络中传递国家秘密。微信属于互联网平台，即使是领导要求，也不能成为违规传递涉密文件的理由，应通过涉密信息系统等合规渠道传递。"
+  },
+  {
+    q:"你收到一封自称'单位信息中心'的邮件，称你的邮箱账号将被停用，要求点击邮件中的链接并输入账号、密码完成验证。正确做法是？",
+    opts:["点击链接按要求输入账号密码", "不点击链接，通过拨打信息中心官方电话等正规渠道核实情况", "回复邮件询问是否属实", "转发给同事帮忙确认"],
+    ans:1,
+    source:"场景实务",
+    file:"钓鱼邮件防范实操建议",
+    tip:"这是典型的钓鱼邮件。正规单位不会通过邮件链接收集账号密码。遇到此类邮件应不点击、不输入，通过官方电话或当面核实，并及时向安全管理部门报告。"
+  },
+  {
+    q:"你收到一条短信，称你的ETC账户异常将被停用，附有一个'认证'链接，点击可恢复使用。你应该？",
+    opts:["立即点击链接完成认证，避免影响出行", "先点进去看看页面真假再决定", "不点击链接，通过ETC官方App或客服电话核实", "按短信提示回复验证码"],
+    ans:2,
+    source:"场景实务",
+    file:"防范电信诈骗实操建议",
+    tip:"此类短信多为钓鱼诈骗。涉及账户异常、积分兑换、ETC认证等短信链接一律不点击，应通过官方App、客服电话等正规渠道核实情况。"
+  },
+  {
+    q:"你接到自称'某市公安局'的电话，称你的银行账户涉嫌洗钱，要求将资金转入'安全账户'配合调查，否则将被逮捕。你应该？",
+    opts:["挂断电话，拨打110或到属地公安机关核实", "立即按对方要求转账，配合调查", "先转一半金额表示诚意", "要求对方视频出示警官证后再转账"],
+    ans:0,
+    source:"场景实务",
+    file:"防范电信网络诈骗实操建议",
+    tip:"公检法机关不会通过电话、网络办案，更不存在所谓'安全账户'。凡是要求转账'自证清白'的都是诈骗，应挂断电话并通过110或属地派出所核实。"
+  },
+  {
+    q:"一个自称单位领导新号码的微信添加你为好友，闲聊几句后称有急事，要求你帮忙垫付转账或发送内部工作资料。你应该？",
+    opts:["领导有急事，先转账再说", "要求对方发语音确认后照办", "先发资料，转账等见面再说", "通过电话回拨原号码或当面与领导本人核实身份后再处理"],
+    ans:3,
+    source:"场景实务",
+    file:"防范冒充身份诈骗实操建议",
+    tip:"冒充领导、熟人诈骗高发。凡涉及转账汇款、索要内部资料，务必通过电话回拨原号码或当面核实，不能仅凭头像、昵称判断身份。"
+  },
+  {
+    q:"设置手机App或办公系统密码时，以下哪个密码相对最安全？",
+    opts:["本人出生年月日，如19900815", "大小写字母+数字+特殊符号组合，长度12位以上", "连续数字，如12345678", "手机号或单位名称的拼音缩写"],
+    ans:1,
+    source:"场景实务",
+    file:"账号密码安全实操建议",
+    tip:"弱密码极易被暴力破解或撞库攻击。无论是办公系统还是个人使用的App，密码都应使用大小写字母、数字、特殊符号组合，长度建议12位以上，不同平台不使用相同密码，并定期更换。"
+  },
+  {
+    q:"同事因权限不足，向你借用办公系统账号查询资料，并说'就用一下，没问题'。你应该？",
+    opts:["借给同事，互相帮助是应该的", "把密码告诉他但要求不得外传", "不借，请同事通过正规流程申请权限", "帮他登录后让他自己操作"],
+    ans:2,
+    source:"场景实务",
+    file:"账号管理实操建议",
+    tip:"账号专人专用是基本安全要求。借用账号会导致操作无法溯源、责任不清，还可能越权访问敏感信息。应引导同事通过正规审批流程申请权限。"
+  },
+  {
+    q:"'客服'来电称你网购的商品有质量问题要办理退款，需要你提供收到的短信验证码完成'退款验证'。你应该？",
+    opts:["不提供验证码，通过购物平台官方渠道核实", "提供验证码，配合退款", "只告诉验证码后四位", "要求对方先报出订单号再提供"],
+    ans:0,
+    source:"场景实务",
+    file:"防范电信诈骗实操建议",
+    tip:"短信验证码等同于密码，是资金安全的最后一道防线。任何索要验证码的'客服'都是骗子，退款应在官方平台内操作，绝不向任何人提供验证码。"
+  },
+  {
+    q:"在外单位参加会议时，你用个人U盘拷贝了会议资料，回到单位后正确的处理方式是？",
+    opts:["直接插入办公电脑拷贝资料", "格式化U盘后再插入办公电脑", "把资料上传到个人网盘，再在办公电脑下载", "先在专门的查杀终端上查杀病毒木马，确认安全后再使用"],
+    ans:3,
+    source:"场景实务",
+    file:"移动存储介质管理实操建议",
+    tip:"交叉使用的U盘是病毒、木马传入内网的主要途径之一。外来移动介质应先查杀、后使用；办公网络应使用专用介质并严格登记管理。"
+  },
+  {
+    q:"为节省经费，某员工在网上下载'破解版'办公软件安装在办公电脑上使用。这种做法的风险是？",
+    opts:["没有风险，还能节省开支", "破解软件常捆绑木马后门，且侵犯知识产权，应使用正版软件", "只要杀毒软件不报警就安全", "断网状态下使用就没有风险"],
+    ans:1,
+    source:"场景实务",
+    file:"软件安全实操建议",
+    tip:"破解软件是木马、后门、勒索病毒的重要传播载体，同时侵犯软件著作权。办公终端应从官方渠道安装正版软件，不安装来历不明的程序。"
+  },
+  {
+    q:"单位的办公电脑或业务服务器突然弹出窗口，提示所有文件已被加密，要求支付比特币赎金解密。第一时间应该？",
+    opts:["按要求支付赎金，尽快恢复文件", "重启设备尝试恢复", "立即断开网络连接防止扩散，并向安全管理部门报告", "自行上网搜索解密工具处理"],
+    ans:2,
+    source:"场景实务",
+    file:"勒索软件应急处置建议",
+    tip:"遭遇勒索软件应立即断网隔离、保留现场、报告安全管理部门，由专业力量处置。无论是办公电脑还是服务器，支付赎金都不能保证解密，还会助长攻击行为；自行处理可能破坏证据或扩大影响。"
+  },
+  {
+    q:"电脑提示有高危安全补丁需要更新，但更新后要重启，你正忙于工作。正确做法是？",
+    opts:["保存工作后尽快完成补丁更新和重启", "一直忽略，等工作不忙再说", "关闭自动更新提醒", "只更新杀毒软件，系统补丁可以不打"],
+    ans:0,
+    source:"场景实务",
+    file:"漏洞补丁管理实操建议",
+    tip:"高危漏洞是黑客入侵的主要突破口，WannaCry等重大安全事件均因未及时打补丁导致大规模感染。应在保存工作后尽快更新，不能因为怕麻烦而拖延。"
+  },
+  {
+    q:"为赶材料，你将一份含单位内部资料、数据的文档直接粘贴到某公开AI对话工具中，请它帮忙润色。这种做法？",
+    opts:["可以提高效率，值得推广", "只要不提单位名称就没关系", "润色后立即删除对话记录即可", "存在数据泄露风险，单位内部资料、数据不应输入公开的AI工具"],
+    ans:3,
+    source:"场景实务",
+    file:"AI工具使用安全实操建议",
+    tip:"输入公开AI工具的内容可能被用于模型训练或被第三方获取。涉及单位内部资料、数据的材料，应使用单位批准的内部AI工具，或脱敏后再处理。"
+  },
+  {
+    q:"参加单位内部重要会议时，你想拍摄会场照片发朋友圈，画面中可能包含投影屏幕上的内部汇报材料。正确的做法是？",
+    opts:["直接拍直接发，记录工作日常", "不允许拍照，涉密或内部敏感信息不得通过拍摄、传播等方式外泄", "把屏幕部分打马赛克后再发", "设置为仅自己可见后发"],
+    ans:1,
+    source:"场景实务",
+    file:"《中华人民共和国保守国家秘密法》相关规定",
+    tip:"按照保密要求，涉密或内部敏感会议不允许拍照，涉密及内部敏感信息不得通过互联网社交媒体传播。参加会议前应留意会议的保密要求，不拍摄、不传播。"
+  },
+  // ---- AI使用安全（4题） ----
+  {
+    q:"你接到'单位领导'打来的视频电话，画面中领导的样貌、声音都和本人一致，要求你立即转账支付一笔'紧急款项'。你应该？",
+    opts:["视频中确认是本人，立即转账", "要求对方眨眼扭头验证后就转账", "可能是AI换脸拟声诈骗，挂断后通过原手机号或当面核实再处理", "先小额转一笔试探真假"],
+    ans:2,
+    source:"场景实务",
+    file:"防范AI深度伪造诈骗实操建议",
+    tip:"AI换脸、拟声技术已可高度伪造人像和声音。凡涉及转账汇款，不能仅凭视频、语音确认身份，必须通过原有联系方式或当面二次核实。"
+  },
+  {
+    q:"小王用AI工具生成了一份业务数据汇报材料，未经核对直接提交对外发布。这种做法的风险是？",
+    opts:["AI可能生成错误数据或不实内容，必须人工核对后再使用", "没有风险，AI生成的内容都是准确的", "只要格式好看就可以直接发布", "风险仅在涉密时才存在，普通材料无需核对"],
+    ans:0,
+    source:"场景实务",
+    file:"AI生成内容使用实操建议",
+    tip:"AI生成内容可能存在事实性错误、编造数据（'幻觉'）等问题。AI生成的材料必须由人工审核把关，核对事实、数据和表述后才能使用或发布。"
+  },
+  {
+    q:"刷到一条'有图有视频'的热点消息，画面看起来很真实但来源不明。在AI技术普及的当下，正确做法是？",
+    opts:["有图有真相，可以相信并转发", "转发时注明'未经证实'即可", "先转发给亲友提醒他们注意", "图片和视频也可能是AI伪造的，不轻信、不转发，通过权威渠道核实"],
+    ans:3,
+    source:"场景实务",
+    file:"AI时代信息辨别实操建议",
+    tip:"AI已能批量生成以假乱真的图片、视频和音频。面对来源不明的'有图有视频'消息，应保持警惕，不轻信、不转发，以官方权威渠道发布的信息为准。"
+  },
+  {
+    q:"某AI助手App申请获取你的通讯录、相册、位置、麦克风等全部权限，否则无法使用。正确的做法是？",
+    opts:["全部同意，不给权限就用不了", "按实际功能需要最小化授权，与功能无关的权限一律拒绝", "全部拒绝，所有AI类App都不能用", "先全部同意，用完再卸载"],
+    ans:1,
+    source:"场景实务",
+    file:"AI应用权限管理实操建议",
+    tip:"安装和使用AI类App时，应按照'最小必要'原则授权。与核心功能无关的通讯录、相册、麦克风等敏感权限应拒绝，防止个人信息被过度收集。"
+  }
+];
+
+// ==================== 游戏状态 ====================
+const state = {
+  qIndex: 0,
+  score: 0,
+  correct: 0,
+  wrong: 0,
+  completed: false,
+  answered: false,
+  currentQuestions: [],
+  playedQuestions: [],
+  userAnswers: [],
+  totalQuestions: 20,
+  pointsPerQuestion: 5,
+  passScore: 80,
+  isReview: false
+};
+
+const app = document.getElementById('app');
+const GAME_NAME = '网络安全挑战';
+
+// ==================== Toast ====================
+let toastTimer;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast ' + type + ' show'; clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ==================== Modal ====================
+function showModal(title, text) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalText').textContent = text;
+  document.getElementById('overlay').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ==================== 打乱数组 ====================
+function shuffle(arr) {
+  const result = [...arr];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+// ==================== 首页 ====================
+function renderHome() {
+  app.innerHTML = `
+    <div class="header">
+      <div class="logo">2026年国家网络安全宣传周</div>
+      <div class="title">网络安全知识挑战</div>
+      <div class="subtitle">智能时代，网安护航</div>
+    </div>
+
+    <div class="card" style="text-align:center;padding:20px">
+      <div style="font-size:40px;margin-bottom:2px">🛡️</div>
+      <div style="font-size:36px;font-weight:800;line-height:1.2;background:linear-gradient(135deg,#00d4ff,#7b61ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent">${state.score}<span style="font-size:16px">分</span></div>
+      <div style="font-size:13px;color:rgba(255,255,255,.55);line-height:1.8;margin-bottom:12px">
+        共20道单选题 · 每题5分 · 满分100分
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${state.completed ? 100 : 0}%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.4)">
+        <span>当前得分: <strong style="color:#00d4ff">${state.score}</strong>/100</span>
+        <span>目标: 80分合格</span>
+      </div>
+    </div>
+
+    <div class="entry-card" onclick="${state.completed ? 'reviewGame()' : 'startGame()'}">
+      <div class="ec-icon">🔐</div>
+      <div class="ec-title">网络安全挑战</div>
+      <div class="ec-desc">围绕网络安全法、AI使用与日常办公安全场景<br>共20道单选题，每题5分</div>
+      <span class="ec-status ${state.completed ? 'done' : 'pending'}">${state.completed ? '✅ 已完成 ' + state.score + '分 · 📖 回顾' : '⏳ 待挑战'}</span>
+    </div>
+
+    ${state.completed ? `
+    <div class="card" style="text-align:center">
+      <div style="font-size:16px;color:#fff;font-weight:600;margin-bottom:8px">🎉 挑战完成！</div>
+      <div style="font-size:14px;color:rgba(255,255,255,.6)">得分: <strong style="color:#00d4ff;font-size:20px">${state.score}</strong> / 100</div>
+      ${state.score >= state.passScore ? `
+      <div class="gift-card" style="margin:16px 0">
+        <div class="gift-icon">🎁</div>
+        <div class="gift-title">恭喜通过！</div>
+        <div class="gift-desc">您的得分已达到80分以上<br>恭喜通过网络安全知识挑战</div>
+      </div>
+      ` : `
+      <div style="margin:16px 0;padding:16px;border-radius:14px;background:rgba(255,23,68,.1);border:1px solid rgba(255,23,68,.2)">
+        <div style="font-size:16px;color:#ff5252;font-weight:600;margin-bottom:6px">未达到合格标准</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.5)">需要80分以上才算合格，继续加油！</div>
+      </div>
+      `}
+      <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="showFullReview()">📖 查看全部题目及解析</button>
+      <button class="btn btn-secondary" style="width:100%" onclick="resetAll()">🔄 重新开始</button>
+    </div>
+    ` : ''}
+
+    <div class="card" style="padding:16px 20px">
+      <div style="font-size:14px;color:#fff;font-weight:600;margin-bottom:12px">📋 活动规则</div>
+      <div class="rule-item">
+        <span class="ri-num">1</span>
+        <span class="ri-text">每人有1次网络安全挑战答题机会</span>
+      </div>
+      <div class="rule-item">
+        <span class="ri-num">2</span>
+        <span class="ri-text">共20道题，每题5分，不限作答时间</span>
+      </div>
+      <div class="rule-item">
+        <span class="ri-num">3</span>
+        <span class="ri-text">总分80分以上为合格</span>
+      </div>
+      <div class="rule-item">
+        <span class="ri-num">4</span>
+        <span class="ri-text">答完每题可查看解析，答题过程中可点击上一题回看</span>
+      </div>
+      <div class="rule-item">
+        <span class="ri-num">5</span>
+        <span class="ri-text">完成后可回顾全部题目及解析，巩固学习成果</span>
+      </div>
+    </div>
+  `;
+}
+
+function resetAll() {
+  state.score = 0;
+  state.correct = 0;
+  state.wrong = 0;
+  state.completed = false;
+  state.userAnswers = [];
+  state.playedQuestions = [];
+  renderHome();
+}
+
+// ==================== 开始游戏 ====================
+function startGame() {
+  if (state.completed) {
+    showToast('您已完成本次挑战', 'info');
+    return;
+  }
+  state.qIndex = 0;
+  state.score = 0;
+  state.correct = 0;
+  state.wrong = 0;
+  state.userAnswers = [];
+  state.isReview = false;
+
+  state.currentQuestions = shuffle([...questionBank]);
+  state.playedQuestions = state.currentQuestions;
+
+  renderQuestion();
+}
+
+// ==================== 回顾模式 ====================
+function reviewGame() {
+  state.isReview = true;
+  state.qIndex = 0;
+  state.currentQuestions = state.playedQuestions.length ? [...state.playedQuestions] : [...questionBank];
+  renderQuestion();
+}
+
+// ==================== 渲染题目 ====================
+function renderQuestion() {
+  state.answered = false;
+
+  const q = state.currentQuestions[state.qIndex];
+  const total = state.currentQuestions.length;
+  const progress = ((state.qIndex) / total * 100);
+  const isReview = state.isReview;
+  const userAns = state.userAnswers[state.qIndex];
+  const hasAnswered = userAns !== undefined;
+
+  const sourceClass = q.source === '法律法规' ? 'guojia' : 'junei';
+
+  app.innerHTML = `
+    <div class="header">
+      <div class="logo">2026年国家网络安全宣传周</div>
+      <div class="title">${isReview ? '📖 回顾 · ' : ''}${GAME_NAME}</div>
+    </div>
+
+    <div class="card" style="padding:14px 18px">
+      <div class="info-row">
+        <span class="info-text">📝 第<span style="color:#00d4ff">${state.qIndex + 1}</span>/<span style="color:rgba(255,255,255,.4)">${total}</span>题</span>
+${isReview ? '<span style="font-size:12px;color:rgba(255,255,255,.4)">📖 回顾模式</span>' : ''}
+      </div>
+      <div class="progress-bar" style="margin:8px 0 0">
+        <div class="progress-fill" style="width:${progress}%"></div>
+      </div>
+    </div>
+
+    <div class="card question-area">
+      <div>
+        <span class="q-source-tag ${sourceClass}">${q.source}</span>
+      </div>
+      <div class="q-source">📋 ${q.file}</div>
+      <div class="q-tag">${GAME_NAME} · 第${state.qIndex + 1}题</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options" id="options">
+        ${q.opts.map((o, i) => {
+          let extraClass = '';
+          if (hasAnswered || isReview) {
+            if (i === q.ans) extraClass = 'correct';
+            else if (i === userAns && i !== q.ans) extraClass = 'wrong';
+            extraClass += ' disabled';
+          }
+          return `
+          <button class="opt-btn ${extraClass}" onclick="answer(${i})" ${hasAnswered || isReview ? 'disabled' : ''}>
+            <span class="opt-letter">${'ABCD'[i]}</span>${o}
+          </button>`;
+        }).join('')}
+      </div>
+      ${(hasAnswered || isReview) ? `
+      <div class="knowledge-card show" id="kc">
+        <div class="kc-title">💡 知识解析</div>
+        <div class="kc-text">${q.tip}</div>
+        <div class="kc-source">📄 依据：${q.file}</div>
+      </div>
+      ` : '<div class="knowledge-card" id="kc"></div>'}
+
+      <div class="nav-btns">
+        ${state.qIndex > 0 ? `
+        <button class="btn btn-secondary" onclick="prevQuestion()">
+          ← 上一题
+        </button>
+        ` : '<div></div>'}
+        ${!isReview ? `
+        <button class="btn btn-primary btn-next ${hasAnswered ? 'show' : ''}" id="btnNext" onclick="nextQuestion()">
+          ${state.qIndex < total - 1 ? '下一题 →' : '完成挑战'}
+        </button>
+        ` : `
+        <button class="btn btn-primary" onclick="${state.qIndex < total - 1 ? 'nextQuestion()' : 'renderHome()'}">
+          ${state.qIndex < total - 1 ? '下一题 →' : '返回首页'}
+        </button>
+        `}
+      </div>
+    </div>
+
+    ${!isReview ? `
+    <div class="info-row" style="justify-content:center;gap:24px;margin-top:8px">
+      <span class="info-label">🏆 当前得分: <span id="curScore" style="color:#00d4ff;font-weight:700">${state.score}</span>分</span>
+      <span class="info-label">✅ <span style="color:#69f0ae">${state.correct}</span></span>
+      <span class="info-label">❌ <span style="color:#ff5252">${state.wrong}</span></span>
+    </div>
+    ` : ''}
+  `;
+}
+
+// ==================== 答题 ====================
+function answer(i) {
+  if (state.answered || state.isReview) return;
+  state.answered = true;
+
+  const q = state.currentQuestions[state.qIndex];
+  disableOptions();
+  const btns = document.querySelectorAll('.opt-btn');
+
+  state.userAnswers[state.qIndex] = i;
+
+  if (i === q.ans) {
+    btns[i].classList.add('correct');
+    state.score += state.pointsPerQuestion;
+    state.correct++;
+    showToast('✅ 回答正确！', 'success');
+    showKnowledge(q, true);
+  } else {
+    btns[i].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    state.wrong++;
+    showToast('❌ 回答错误', 'error');
+    showKnowledge(q, false);
+  }
+
+  document.getElementById('btnNext').classList.add('show');
+
+  const scoreEl = document.getElementById('curScore');
+  if (scoreEl) scoreEl.textContent = state.score;
+}
+
+function disableOptions() {
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.add('disabled'));
+}
+
+function showKnowledge(q, isCorrect) {
+  const kc = document.getElementById('kc');
+  kc.innerHTML = `
+    <div class="kc-title">${isCorrect ? '✅' : '💡'} 知识解析</div>
+    <div class="kc-text">${q.tip}</div>
+    <div class="kc-source">📄 依据：${q.file}</div>
+  `;
+  kc.classList.add('show');
+}
+
+// ==================== 上一题 ====================
+function prevQuestion() {
+  if (state.qIndex > 0) {
+    state.qIndex--;
+    renderQuestion();
+  }
+}
+
+// ==================== 下一题 ====================
+function nextQuestion() {
+  state.qIndex++;
+  if (state.qIndex >= state.currentQuestions.length) {
+    if (state.isReview) {
+      renderHome();
+    } else {
+      state.completed = true;
+      renderResult();
+    }
+  } else {
+    renderQuestion();
+  }
+}
+
+// ==================== 结果页 ====================
+function renderResult() {
+  const score = state.score;
+  const correct = state.correct;
+  const wrong = state.wrong;
+
+  app.innerHTML = `
+    <div class="header">
+      <div class="logo">2026年国家网络安全宣传周</div>
+      <div class="title">挑战完成</div>
+    </div>
+
+    <div class="card result-wrap">
+      <div class="result-icon">${score >= 80 ? '🎉' : (score >= 60 ? '👍' : '💪')}</div>
+      <div class="result-title">${GAME_NAME}完成！</div>
+      <div class="result-score">${score}</div>
+      <div class="result-detail">
+        答对 ${correct} 题 · 答错 ${wrong} 题<br>
+        满分100分，80分以上为合格
+      </div>
+    </div>
+
+    <div class="card">
+      ${score >= state.passScore ? `
+      <div class="gift-card" style="margin-top:4px">
+        <div class="gift-icon">🎁</div>
+        <div class="gift-title">恭喜通过！</div>
+        <div class="gift-desc">得分达到80分以上<br>恭喜通过网络安全知识挑战</div>
+      </div>
+      ` : `
+      <div style="padding:16px;border-radius:14px;background:rgba(255,23,68,.1);border:1px solid rgba(255,23,68,.2);text-align:center">
+        <div style="font-size:16px;color:#ff5252;font-weight:600;margin-bottom:6px">未达到合格标准</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.5)">需要80分以上才算合格，继续加油！</div>
+      </div>
+      `}
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;margin-bottom:12px" onclick="showFullReview()">
+      📖 查看全部题目及解析
+    </button>
+    <button class="btn btn-secondary" style="width:100%;margin-bottom:12px" onclick="resetAll()">
+      🔄 重新开始
+    </button>
+    <button class="btn btn-secondary" style="width:100%" onclick="renderHome()">
+      🏠 返回首页
+    </button>
+  `;
+}
+
+// ==================== 全部回顾 ====================
+function showFullReview() {
+  const questions = state.playedQuestions.length ? [...state.playedQuestions] : [...questionBank];
+
+  let html = `
+    <div class="header">
+      <div class="logo">2026年国家网络安全宣传周</div>
+      <div class="title">全部题目回顾</div>
+    </div>
+
+    <div class="card" style="text-align:center;margin-bottom:16px">
+      <div style="font-size:14px;color:rgba(255,255,255,.6)">
+        ${GAME_NAME}得分 <strong style="color:#00d4ff">${state.score}</strong> 分 / 100分
+      </div>
+    </div>
+
+    <div class="review-section-title">🔐 ${GAME_NAME}（20题）</div>
+  `;
+
+  questions.forEach((q, idx) => {
+    const userAns = state.userAnswers[idx];
+    const isCorrect = userAns === q.ans;
+    const sourceClass = q.source === '法律法规' ? 'guojia' : 'junei';
+
+    html += `
+    <div class="review-card">
+      <div class="rv-header">
+        <span class="rv-num">第${idx + 1}题</span>
+        <span class="rv-result ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✅ 正确' : '❌ 错误'}</span>
+      </div>
+      <div style="margin-bottom:6px">
+        <span class="q-source-tag ${sourceClass}">${q.source}</span>
+      </div>
+      <div class="rv-question">${q.q}</div>
+      <div class="rv-answer">正确答案: <span>${'ABCD'[q.ans]} · ${q.opts[q.ans]}</span></div>
+      <div class="rv-source">📄 ${q.file}</div>
+      <div class="rv-tip">💡 ${q.tip}</div>
+    </div>
+    `;
+  });
+
+  html += `
+    <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="renderHome()">🏠 返回首页</button>
+  `;
+
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+// ==================== 初始化 ====================
+renderHome();
+</script>
+</body>
+</html>
