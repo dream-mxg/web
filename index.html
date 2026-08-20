@@ -256,6 +256,24 @@ body {
 
 .disabled-card { opacity:.5; pointer-events:none; }
 
+.wheel-wrap { position:relative; width:320px; height:320px; margin:0 auto; }
+.wheel-pointer {
+  position:absolute; top:-8px; left:50%; transform:translateX(-50%); z-index:5;
+  width:0; height:0; border-left:14px solid transparent; border-right:14px solid transparent;
+  border-top:24px solid #ffd740;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));
+}
+#wheelCanvas { transition:transform 4.5s cubic-bezier(.15,.9,.25,1); border-radius:50%;
+  box-shadow:0 0 30px rgba(0,212,255,.25), inset 0 0 0 6px rgba(255,255,255,.08); }
+.prize-name { font-size:26px; font-weight:800; color:#ffd740; margin:10px 0 6px;
+  animation:bounceIn .6s ease; }
+.prize-code {
+  display:inline-block; margin-top:10px; padding:12px 28px; border-radius:12px;
+  background:rgba(0,0,0,.3); border:1px dashed rgba(255,215,64,.5);
+  font-size:22px; font-weight:700; color:#ffd740; letter-spacing:3px;
+}
+
+
 .review-card {
   width:100%; padding:20px; border-radius:16px; margin-bottom:12px;
   background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
@@ -287,7 +305,6 @@ body {
   .opt-btn { font-size:13px; padding:12px 14px; }
 }
 </style>
-<base target="_blank">
 </head>
 <body>
 
@@ -518,7 +535,10 @@ const state = {
   totalQuestions: 20,
   pointsPerQuestion: 5,
   passScore: 80,
-  isReview: false
+  isReview: false,
+  lotteryDone: false,
+  lotteryResult: null,
+  lotteryAngle: 0
 };
 
 const app = document.getElementById('app');
@@ -572,7 +592,7 @@ function renderHome() {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.4)">
         <span>当前得分: <strong style="color:#00d4ff">${state.score}</strong>/100</span>
-        <span>目标: 80分合格</span>
+        <span>目标: 80分赢抽奖机会</span>
       </div>
     </div>
 
@@ -589,14 +609,15 @@ function renderHome() {
       <div style="font-size:14px;color:rgba(255,255,255,.6)">得分: <strong style="color:#00d4ff;font-size:20px">${state.score}</strong> / 100</div>
       ${state.score >= state.passScore ? `
       <div class="gift-card" style="margin:16px 0">
-        <div class="gift-icon">🎁</div>
-        <div class="gift-title">恭喜通过！</div>
-        <div class="gift-desc">您的得分已达到80分以上<br>恭喜通过网络安全知识挑战</div>
+        <div class="gift-icon">🎉</div>
+        <div class="gift-title">恭喜挑战成功！</div>
+        <div class="gift-desc">网络安全，人人有责<br>愿你将安全知识融入日常，做清朗网络空间的守护者！</div>
+        <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="renderLottery()">🎡 ${state.lotteryDone ? '查看抽奖结果' : '幸运大抽奖'}</button>
       </div>
       ` : `
-      <div style="margin:16px 0;padding:16px;border-radius:14px;background:rgba(255,23,68,.1);border:1px solid rgba(255,23,68,.2)">
-        <div style="font-size:16px;color:#ff5252;font-weight:600;margin-bottom:6px">未达到合格标准</div>
-        <div style="font-size:13px;color:rgba(255,255,255,.5)">需要80分以上才算合格，继续加油！</div>
+      <div style="margin:16px 0;padding:16px;border-radius:14px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2)">
+        <div style="font-size:16px;color:#00d4ff;font-weight:600;margin-bottom:6px">继续加油！</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.5)">多学习题目解析，下次一定能挑战成功！</div>
       </div>
       `}
       <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="showFullReview()">📖 查看全部题目及解析</button>
@@ -616,7 +637,7 @@ function renderHome() {
       </div>
       <div class="rule-item">
         <span class="ri-num">3</span>
-        <span class="ri-text">总分80分以上为合格</span>
+        <span class="ri-text">总分80分以上即为挑战成功，可获得1次抽奖机会</span>
       </div>
       <div class="rule-item">
         <span class="ri-num">4</span>
@@ -630,6 +651,169 @@ function renderHome() {
   `;
 }
 
+
+// ==================== 抽奖配置 ====================
+// 预计约400人参与，奖品共30个，总中奖率约7.5%，各奖品按数量占比分配概率
+const LOTTERY = {
+  segments: [
+    { label:"小米智能手环", type:"prize", weight:3,   codes:["SH001","SH002","SH003"] },
+    { label:"谢谢参与",     type:"none",  weight:124 },
+    { label:"安踏筋膜枪",   type:"prize", weight:4,   codes:["JM001","JM002","JM003","JM004"] },
+    { label:"谢谢参与",     type:"none",  weight:123 },
+    { label:"英雄钢笔",     type:"prize", weight:3,   codes:["GB001","GB002","GB003"] },
+    { label:"谢谢参与",     type:"none",  weight:123 },
+    { label:"QIEO充电宝",   type:"prize", weight:3,   codes:["CD001","CD002","CD003"] },
+    { label:"定制雨伞",     type:"prize", weight:17,
+      codes:["YS001","YS002","YS003","YS004","YS005","YS006","YS007","YS008","YS009",
+             "YS010","YS011","YS012","YS013","YS014","YS015","YS016","YS017"] }
+  ],
+  spinning: false
+};
+
+function pickLotterySegment() {
+  const total = LOTTERY.segments.reduce((s, x) => s + x.weight, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < LOTTERY.segments.length; i++) {
+    r -= LOTTERY.segments[i].weight;
+    if (r < 0) return i;
+  }
+  return LOTTERY.segments.length - 1;
+}
+
+function drawWheel() {
+  const canvas = document.getElementById('wheelCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx = 160, cy = 160, r = 150;
+  const n = LOTTERY.segments.length;
+  const step = Math.PI * 2 / n;
+  ctx.clearRect(0, 0, 320, 320);
+  for (let i = 0; i < n; i++) {
+    const seg = LOTTERY.segments[i];
+    const a1 = -Math.PI / 2 + i * step, a2 = a1 + step;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, a1, a2);
+    ctx.closePath();
+    if (seg.type === 'prize') {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(0,212,255,.30)' : 'rgba(123,97,255,.32)';
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,.07)';
+    }
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.25)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // 文字
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(a1 + step / 2);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = seg.type === 'prize' ? '#ffd740' : 'rgba(255,255,255,.45)';
+    ctx.font = (seg.label.length > 5 ? '12px' : '14px') + ' "Microsoft YaHei",sans-serif';
+    ctx.fillText(seg.label, r - 14, 0);
+    ctx.restore();
+  }
+  // 中心圆
+  ctx.beginPath();
+  ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(10,22,40,.95)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,212,255,.5)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = '13px "Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('抽奖', cx, cy);
+}
+
+// ==================== 抽奖页 ====================
+function renderLottery() {
+  if (!state.completed || state.score < state.passScore) {
+    showToast('达到80分后才能抽奖', 'info');
+    return;
+  }
+  app.innerHTML = `
+    <div class="header">
+      <div class="logo">2026年国家网络安全宣传周</div>
+      <div class="title">幸运大抽奖</div>
+    </div>
+
+    <div class="card" style="text-align:center;padding:24px 16px">
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="320" height="320"></canvas>
+      </div>
+      <div id="lotteryArea" style="margin-top:18px">
+        ${state.lotteryDone ? lotteryResultHtml() : `
+        <button class="btn btn-primary" style="width:100%" onclick="spinWheel()">🎡 开始抽奖</button>
+        <div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:10px">每人仅限1次抽奖机会</div>
+        `}
+      </div>
+    </div>
+
+    <button class="btn btn-secondary" style="width:100%" onclick="renderHome()">🏠 返回首页</button>
+  `;
+  drawWheel();
+  if (state.lotteryDone) {
+    document.getElementById('wheelCanvas').style.transform = `rotate(${state.lotteryAngle || 0}deg)`;
+  }
+}
+
+function lotteryResultHtml() {
+  const r = state.lotteryResult;
+  if (r && r.prize) {
+    return `
+      <div style="font-size:15px;color:rgba(255,255,255,.7)">🎉 恭喜获得</div>
+      <div class="prize-name">${r.label}</div>
+      <div style="font-size:13px;color:rgba(255,255,255,.5)">核销编号</div>
+      <div class="prize-code">${r.code}</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:12px;line-height:1.7">
+        请截图保存本页面<br>凭截图和编号到活动现场领取奖品
+      </div>
+    `;
+  }
+  return `
+    <div style="font-size:40px;margin-bottom:6px">😊</div>
+    <div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:6px">谢谢参与</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.5);line-height:1.7">网络安全记心间<br>下次好运等着你！</div>
+  `;
+}
+
+function spinWheel() {
+  if (LOTTERY.spinning || state.lotteryDone) return;
+  LOTTERY.spinning = true;
+
+  const idx = pickLotterySegment();
+  const seg = LOTTERY.segments[idx];
+  const n = LOTTERY.segments.length;
+  const segDeg = 360 / n;
+  // 目标：让指针（正上方）停在 idx 格中间，加少量随机偏移显得更自然
+  const jitter = (Math.random() - 0.5) * (segDeg * 0.7);
+  const target = 360 * 6 + (360 - (idx * segDeg + segDeg / 2)) + jitter;
+
+  const canvas = document.getElementById('wheelCanvas');
+  canvas.style.transform = `rotate(${target}deg)`;
+
+  canvas.addEventListener('transitionend', function onEnd() {
+    canvas.removeEventListener('transitionend', onEnd);
+    LOTTERY.spinning = false;
+    state.lotteryDone = true;
+    state.lotteryAngle = target % 360;
+    if (seg.type === 'prize') {
+      const code = seg.codes[Math.floor(Math.random() * seg.codes.length)];
+      state.lotteryResult = { prize: true, label: seg.label, code: code };
+    } else {
+      state.lotteryResult = { prize: false, label: "谢谢参与" };
+    }
+    document.getElementById('lotteryArea').innerHTML = lotteryResultHtml();
+    if (state.lotteryResult.prize) showToast('🎉 恭喜中奖！', 'success');
+  });
+}
+
 function resetAll() {
   state.score = 0;
   state.correct = 0;
@@ -637,6 +821,9 @@ function resetAll() {
   state.completed = false;
   state.userAnswers = [];
   state.playedQuestions = [];
+  state.lotteryDone = false;
+  state.lotteryResult = null;
+  state.lotteryAngle = 0;
   renderHome();
 }
 
@@ -839,21 +1026,22 @@ function renderResult() {
       <div class="result-score">${score}</div>
       <div class="result-detail">
         答对 ${correct} 题 · 答错 ${wrong} 题<br>
-        满分100分，80分以上为合格
+        满分100分，80分以上即为挑战成功
       </div>
     </div>
 
     <div class="card">
       ${score >= state.passScore ? `
       <div class="gift-card" style="margin-top:4px">
-        <div class="gift-icon">🎁</div>
-        <div class="gift-title">恭喜通过！</div>
-        <div class="gift-desc">得分达到80分以上<br>恭喜通过网络安全知识挑战</div>
+        <div class="gift-icon">🎉</div>
+        <div class="gift-title">恭喜挑战成功！</div>
+        <div class="gift-desc">网络安全，人人有责<br>愿你将安全知识融入日常，做清朗网络空间的守护者！</div>
+        <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="renderLottery()">🎡 ${state.lotteryDone ? '查看抽奖结果' : '幸运大抽奖'}</button>
       </div>
       ` : `
-      <div style="padding:16px;border-radius:14px;background:rgba(255,23,68,.1);border:1px solid rgba(255,23,68,.2);text-align:center">
-        <div style="font-size:16px;color:#ff5252;font-weight:600;margin-bottom:6px">未达到合格标准</div>
-        <div style="font-size:13px;color:rgba(255,255,255,.5)">需要80分以上才算合格，继续加油！</div>
+      <div style="padding:16px;border-radius:14px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);text-align:center">
+        <div style="font-size:16px;color:#00d4ff;font-weight:600;margin-bottom:6px">继续加油！</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.5)">多学习题目解析，下次一定能挑战成功！</div>
       </div>
       `}
     </div>
